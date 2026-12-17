@@ -1,0 +1,196 @@
+SALIDA ESPERADA DE LA DEMO (datos de prueba: clima_original.txt, 25 registros)
+Secuencia de opciones: 2, 3, 1 (2026-10-26 Puno 3.0 65 1.5), 4 (2026-10-26), 5->2, 5->1, 7, 8->3, 0
+(Los datos que usted escribe no se ven aqui porque se simulan con redireccion.)
+================================================================
+
+=========== REGISTRO METEOROLOGICO - PUNO ===========
+ 1. Agregar registro            (ofstream + ios::app)
+ 2. Mostrar historial           (ifstream + getline)
+ 3. Estadisticas de temperatura (>> y seekg)
+ 4. Buscar por fecha
+ 5. Filtrar lluvia / helada     (entrada -> filtro -> salida)
+ 6. Exportar a CSV (Excel)
+ 7. Crear archivo binario       (registros de tamano fijo)
+ 8. Leer registro n del binario (acceso directo, seekg)
+ 9. Respaldar clima.txt         (get / put)
+ 0. Salir
+=====================================================
+Opcion: 
+  N   fecha      ciudad temp(C) hum(%) prec(mm)
+  --- ---------- ------ ------- ------ --------
+    1 2026-10-01 Puno 1.5 48 0.0
+    2 2026-10-02 Puno 0.8 45 0.0
+    3 2026-10-03 Puno -1.2 40 0.0
+    4 2026-10-04 Puno -2.0 38 0.0
+    5 2026-10-05 Puno -0.5 42 0.0
+    6 2026-10-06 Puno 1.0 55 0.0
+    7 2026-10-07 Puno 2.4 60 1.2
+    8 2026-10-08 Puno 3.1 68 3.8
+    9 2026-10-09 Puno 2.8 72 5.5
+   10 2026-10-10 Puno 1.9 65 0.6
+   11 2026-10-11 Puno 0.4 50 0.0
+   12 2026-10-12 Puno -1.8 41 0.0
+   13 2026-10-13 Puno -3.1 36 0.0
+   14 2026-10-14 Puno -0.9 44 0.0
+   15 2026-10-15 Puno 1.2 52 0.0
+   16 2026-10-16 Puno 2.9 63 2.1
+   17 2026-10-17 Puno 3.6 74 6.4
+   18 2026-10-18 Puno 4.0 78 9.2
+   19 2026-10-19 Puno 3.3 70 4.7
+   20 2026-10-20 Puno 2.2 58 0.0
+   21 2026-10-21 Puno 0.6 49 0.0
+   22 2026-10-22 Puno -0.7 43 0.0
+   23 2026-10-23 Puno 1.7 56 0.3
+   24 2026-10-24 Puno 3.4 71 5.0
+   25 2026-10-25 Puno 4.2 80 11.6
+  Total: 25 registros.
+
+=========== REGISTRO METEOROLOGICO - PUNO ===========
+ 1. Agregar registro            (ofstream + ios::app)
+ 2. Mostrar historial           (ifstream + getline)
+ 3. Estadisticas de temperatura (>> y seekg)
+ 4. Buscar por fecha
+ 5. Filtrar lluvia / helada     (entrada -> filtro -> salida)
+ 6. Exportar a CSV (Excel)
+ 7. Crear archivo binario       (registros de tamano fijo)
+ 8. Leer registro n del binario (acceso directo, seekg)
+ 9. Respaldar clima.txt         (get / put)
+ 0. Salir
+=====================================================
+Opcion: 
+  Registros leidos:        25
+  Temperatura promedio:    1.23 C
+  Temperatura maxima:      4.20 C (2026-10-25)
+  Temperatura minima:      -3.10 C (2026-10-13)
+  Dias sobre el promedio:  13
+
+=========== REGISTRO METEOROLOGICO - PUNO ===========
+ 1. Agregar registro            (ofstream + ios::app)
+ 2. Mostrar historial           (ifstream + getline)
+ 3. Estadisticas de temperatura (>> y seekg)
+ 4. Buscar por fecha
+ 5. Filtrar lluvia / helada     (entrada -> filtro -> salida)
+ 6. Exportar a CSV (Excel)
+ 7. Crear archivo binario       (registros de tamano fijo)
+ 8. Leer registro n del binario (acceso directo, seekg)
+ 9. Respaldar clima.txt         (get / put)
+ 0. Salir
+=====================================================
+Opcion: 
+Fecha (AAAA-MM-DD): Ciudad (una palabra, ej. Puno): Temperatura minima (C): Humedad (0-100 %): Precipitacion (mm, 0 si no llovio):   Registro agregado a clima.txt.
+
+=========== REGISTRO METEOROLOGICO - PUNO ===========
+ 1. Agregar registro            (ofstream + ios::app)
+ 2. Mostrar historial           (ifstream + getline)
+ 3. Estadisticas de temperatura (>> y seekg)
+ 4. Buscar por fecha
+ 5. Filtrar lluvia / helada     (entrada -> filtro -> salida)
+ 6. Exportar a CSV (Excel)
+ 7. Crear archivo binario       (registros de tamano fijo)
+ 8. Leer registro n del binario (acceso directo, seekg)
+ 9. Respaldar clima.txt         (get / put)
+ 0. Salir
+=====================================================
+Opcion: 
+Fecha a buscar (AAAA-MM-DD):   Registro encontrado:
+  Fecha:         2026-10-26
+  Ciudad:        Puno
+  Temperatura:   3.0 C
+  Humedad:       65 %
+  Precipitacion: 1.5 mm
+
+=========== REGISTRO METEOROLOGICO - PUNO ===========
+ 1. Agregar registro            (ofstream + ios::app)
+ 2. Mostrar historial           (ifstream + getline)
+ 3. Estadisticas de temperatura (>> y seekg)
+ 4. Buscar por fecha
+ 5. Filtrar lluvia / helada     (entrada -> filtro -> salida)
+ 6. Exportar a CSV (Excel)
+ 7. Crear archivo binario       (registros de tamano fijo)
+ 8. Leer registro n del binario (acceso directo, seekg)
+ 9. Respaldar clima.txt         (get / put)
+ 0. Salir
+=====================================================
+Opcion: 
+  1) Dias con lluvia   (precipitacion > 0)  -> lluvia.txt
+  2) Dias con helada   (temperatura <= 0)   -> heladas.txt
+Opcion:   7 dias guardados en heladas.txt.
+
+=========== REGISTRO METEOROLOGICO - PUNO ===========
+ 1. Agregar registro            (ofstream + ios::app)
+ 2. Mostrar historial           (ifstream + getline)
+ 3. Estadisticas de temperatura (>> y seekg)
+ 4. Buscar por fecha
+ 5. Filtrar lluvia / helada     (entrada -> filtro -> salida)
+ 6. Exportar a CSV (Excel)
+ 7. Crear archivo binario       (registros de tamano fijo)
+ 8. Leer registro n del binario (acceso directo, seekg)
+ 9. Respaldar clima.txt         (get / put)
+ 0. Salir
+=====================================================
+Opcion: 
+  1) Dias con lluvia   (precipitacion > 0)  -> lluvia.txt
+  2) Dias con helada   (temperatura <= 0)   -> heladas.txt
+Opcion:   12 dias guardados en lluvia.txt.
+
+=========== REGISTRO METEOROLOGICO - PUNO ===========
+ 1. Agregar registro            (ofstream + ios::app)
+ 2. Mostrar historial           (ifstream + getline)
+ 3. Estadisticas de temperatura (>> y seekg)
+ 4. Buscar por fecha
+ 5. Filtrar lluvia / helada     (entrada -> filtro -> salida)
+ 6. Exportar a CSV (Excel)
+ 7. Crear archivo binario       (registros de tamano fijo)
+ 8. Leer registro n del binario (acceso directo, seekg)
+ 9. Respaldar clima.txt         (get / put)
+ 0. Salir
+=====================================================
+Opcion: 
+  26 registros guardados en clima.dat.
+  Cada registro ocupa 56 bytes.
+  Tamano esperado del archivo: 1456 bytes.
+
+=========== REGISTRO METEOROLOGICO - PUNO ===========
+ 1. Agregar registro            (ofstream + ios::app)
+ 2. Mostrar historial           (ifstream + getline)
+ 3. Estadisticas de temperatura (>> y seekg)
+ 4. Buscar por fecha
+ 5. Filtrar lluvia / helada     (entrada -> filtro -> salida)
+ 6. Exportar a CSV (Excel)
+ 7. Crear archivo binario       (registros de tamano fijo)
+ 8. Leer registro n del binario (acceso directo, seekg)
+ 9. Respaldar clima.txt         (get / put)
+ 0. Salir
+=====================================================
+Opcion: 
+  El archivo tiene 26 registros.
+Numero de registro a leer (1..26):   (salto directo al byte 112)
+  Fecha:         2026-10-03
+  Ciudad:        Puno
+  Temperatura:   -1.2 C
+  Humedad:       40 %
+  Precipitacion: 0.0 mm
+
+=========== REGISTRO METEOROLOGICO - PUNO ===========
+ 1. Agregar registro            (ofstream + ios::app)
+ 2. Mostrar historial           (ifstream + getline)
+ 3. Estadisticas de temperatura (>> y seekg)
+ 4. Buscar por fecha
+ 5. Filtrar lluvia / helada     (entrada -> filtro -> salida)
+ 6. Exportar a CSV (Excel)
+ 7. Crear archivo binario       (registros de tamano fijo)
+ 8. Leer registro n del binario (acceso directo, seekg)
+ 9. Respaldar clima.txt         (get / put)
+ 0. Salir
+=====================================================
+Opcion: 
+Hasta luego.
+--- heladas.txt
+2026-10-03 Puno -1.2 40 0.0
+2026-10-04 Puno -2.0 38 0.0
+2026-10-05 Puno -0.5 42 0.0
+2026-10-12 Puno -1.8 41 0.0
+2026-10-13 Puno -3.1 36 0.0
+2026-10-14 Puno -0.9 44 0.0
+2026-10-22 Puno -0.7 43 0.0
+--- tamano clima.dat (bytes): 1456

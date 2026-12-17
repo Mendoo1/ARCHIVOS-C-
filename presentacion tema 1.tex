@@ -1,0 +1,510 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage{fontspec}
+\setsansfont{Fira Sans}
+\setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]
+\usepackage{amssymb}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,decorations.pathreplacing}
+
+\definecolor{teal}{HTML}{006973}
+\definecolor{amber}{HTML}{E09628}
+\definecolor{mgray}{HTML}{6C6C6C}
+\definecolor{lgray}{HTML}{ECECEC}
+\definecolor{hl}{HTML}{F4DAB4}
+\definecolor{codebg}{HTML}{F5F5F5}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{normal text}{fg=black!85}
+\setbeamersize{text margin left=1cm,text margin right=1cm}
+\setbeamertemplate{frametitle}{
+  \vskip 0.7em
+  {\color{teal}\bfseries\Large\insertframetitle}\par
+  \nointerlineskip\vskip 0.3em
+  {\color{teal}\rule{1.4cm}{2pt}}\par
+  \vskip 0.2em
+}
+\setbeamertemplate{footline}{
+  \hfill{\color{mgray}\scriptsize\insertframenumber}\hspace{0.6cm}\vspace{0.35cm}}
+\setbeamertemplate{itemize item}{\color{teal}\rule[0.2ex]{0.45em}{0.45em}}
+\setbeamerfont{itemize/enumerate body}{size=\normalsize}
+\setbeamertemplate{enumerate item}{\color{teal}\insertenumlabel.}
+
+\newcommand{\ok}{{\color{teal}\checkmark}}
+\newcommand{\no}{{\color{amber}$\times$}}
+\newcommand{\cod}[1]{\texttt{\color{teal}#1}}
+
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{teal}\bfseries,
+  commentstyle=\color{mgray}\itshape,
+  stringstyle=\color{amber!85!black},
+  emph={ofstream,ifstream,string,Registro,streampos},
+  emphstyle=\color{teal!70!black},
+  moredelim=**[is][\color{amber}\bfseries]{@}{@},
+  backgroundcolor=\color{codebg},
+  frame=l, rulecolor=\color{teal}, framerule=2pt,
+  framesep=5pt, xleftmargin=7pt,
+  showstringspaces=false, columns=fullflexible, keepspaces=true,
+  upquote=true
+}
+\lstset{style=cpp}
+
+\newsavebox{\cA}\newsavebox{\cB}\newsavebox{\cC}\newsavebox{\cD}
+\newsavebox{\cE}\newsavebox{\cF}
+
+\tikzset{
+  lbl/.style={font=\footnotesize\bfseries, text=mgray},
+  mono/.style={font=\ttfamily\small},
+  arr/.style={-{Stealth[length=2.6mm]}, amber, thick},
+  tarr/.style={-{Stealth[length=2.6mm]}, teal, thick},
+  box/.style={draw=teal, thick, rounded corners=3pt, fill=white, inner sep=5pt},
+  docnode/.style={inner sep=7pt, fill=white, text=black!85, align=left, font=\ttfamily\small},
+}
+\newcommand{\docborder}[2][]{
+  \draw#1[mgray,thick] (#2.north west) -- ([xshift=-0.35cm]#2.north east)
+     -- ([yshift=-0.35cm]#2.north east) -- (#2.south east) -- (#2.south west) -- cycle;
+  \draw#1[mgray,thick] ([xshift=-0.35cm]#2.north east) -- ++(0,-0.35) -- ++(0.35,0);}
+\newcommand{\fileicon}[3]{
+  \begin{scope}[shift={(#1,#2)}]
+    \draw[mgray,thick,fill=white] (-0.55,-0.7)--(-0.55,0.7)--(0.2,0.7)--(0.55,0.35)--(0.55,-0.7)--cycle;
+    \draw[mgray,thick] (0.2,0.7)--(0.2,0.35)--(0.55,0.35);
+    \foreach \i in {0.05,-0.2,-0.45} \draw[#3,thick] (-0.33,\i)--(0.33,\i);
+  \end{scope}}
+
+\title{Archivos en C++}
+\author{Albert Anderson Mendoza Torres}
+\date{}
+
+\begin{document}
+
+\begin{frame}[plain]
+\centering
+\vspace{0.9cm}
+{\color{teal}\bfseries\fontsize{38}{42}\selectfont Archivos en C++\par}
+\vspace{0.25cm}
+{\color{mgray}\Large Registro de datos meteorológicos\par}
+\vspace{0.1cm}
+{\color{mgray}\small Estructura de Datos · 2026-II · Tema 1\par}
+\vspace{0.5cm}
+\begin{tikzpicture}
+  \fileicon{-0.8}{0}{teal}
+  \fileicon{0.8}{0}{amber}
+\end{tikzpicture}\par
+\vspace{0.5cm}
+{\normalsize Albert Anderson Mendoza Torres\par}
+\end{frame}
+
+\begin{frame}{Objetivos}
+\vspace{0.3cm}
+\begin{itemize}\setlength{\itemsep}{0.55em}
+  \item<1-> Entender \textbf{por qué} los datos deben guardarse en archivos
+  \item<2-> Escribir y leer archivos de texto con \cod{ofstream} e \cod{ifstream}
+  \item<3-> Buscar, filtrar y exportar registros a CSV
+  \item<4-> Saltar directo a un registro con archivos binarios y \cod{seekg}
+\end{itemize}
+\vspace{0.6cm}
+\begin{center}
+\begin{tikzpicture}
+  \node<5->[draw=amber,thick,rounded corners=3pt,inner sep=7pt,fill=hl!50,font=\normalsize]
+    {\textbf{Aplicación:} registro de datos meteorológicos de Puno};
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+\begin{frame}{La memoria se borra}
+\centering
+\begin{tikzpicture}
+  \node[box,fill=teal!8,minimum width=2.4cm,minimum height=0.9cm] (prog) at (0,3.6) {\textbf{programa}};
+
+  \node[draw=teal,thick,minimum width=3.8cm,minimum height=1.2cm,fill=white] (ram) at (-4.0,1.4) {};
+  \node[lbl,anchor=south west] at (ram.north west) {RAM};
+  \node<1>[mono] at (ram) {15.5\quad 9\quad 17};
+  \node<2->[mono,text=mgray!45] at (ram) {15.5\quad 9\quad 17};
+  \draw[tarr] (prog.west) -| (ram.north);
+  \draw<2->[amber,line width=2pt] ([shift={(0.25,-0.1)}]ram.north west) -- ([shift={(-0.25,0.1)}]ram.south east);
+  \draw<2->[amber,line width=2pt] ([shift={(0.25,0.1)}]ram.south west) -- ([shift={(-0.25,-0.1)}]ram.north east);
+  \node<2->[lbl,amber] at (-4.0,0.15) {al apagar, se pierde};
+
+  \node<3->[docnode,minimum width=2.6cm,align=left] (nota) at (4.0,1.2) {15.5\\9\\17};
+  \docborder[<3->]{nota}
+  \node<3->[lbl,anchor=south west] at ([xshift=-0.2cm,yshift=0.1cm]nota.north west) {disco};
+  \node<3->[mono,text=mgray] at (4.0,-0.35) {notas.txt};
+  \draw<3->[tarr] (prog.east) -| ([xshift=0.2cm]nota.north);
+  \node<3->[font=\LARGE,teal] at (6.0,1.2) {\checkmark};
+  \node<3->[lbl,teal] at (4.0,-0.85) {queda guardado};
+\end{tikzpicture}
+\vspace{0.1cm}
+
+\only<3>{\small\color{mgray} Una estación meteorológica no puede perder sus lecturas.}
+\end{frame}
+
+\begin{frame}{Texto o binario}
+\centering
+\begin{tikzpicture}
+  \node[font=\fontsize{30}{34}\selectfont\bfseries,teal] at (0,3.2) {15.5};
+
+  \node<2->[lbl] at (-3.6,2.0) {texto};
+  \foreach \c [count=\i from 0] in {1,5,.,5}
+    \node<2->[draw=teal,thick,minimum size=0.9cm,mono] at (-5.2+\i*1.05,1.0) {\c};
+  \node<2->[font=\footnotesize,text=mgray] at (-3.6,0.15) {4 caracteres · se lee con un editor};
+
+  \node<3->[lbl] at (3.6,2.0) {binario};
+  \node<3->[draw=amber,thick,minimum width=4.2cm,minimum height=0.9cm,fill=hl!50,mono] at (3.6,1.0) {8 bytes fijos};
+  \node<3->[font=\footnotesize,text=mgray] at (3.6,0.15) {un \texttt{double} ocupa siempre 8 bytes};
+\end{tikzpicture}
+\vspace{0.5cm}
+
+\only<4>{\small
+  \texttt{clima.txt} es texto \quad $\cdot$ \quad \texttt{clima.dat} es binario}
+\end{frame}
+
+\begin{frame}{\only<1-2>{Flujos de datos}\only<3->{Tres pasos}}
+\centering
+\only<1-2>{
+\begin{tikzpicture}
+  \node[box,fill=teal!8,minimum width=2.4cm,minimum height=1cm] (prog) at (-4.5,1.5) {\textbf{programa}};
+  \node[mono,align=center] (scr) at (3.6,3.0) {pantalla\\[-1pt]{\footnotesize\color{teal}cout}};
+  \node[mono,align=center] (arch) at (3.6,0.0) {archivo\\[-1pt]{\footnotesize\color{amber!85!black}ofstream}};
+  \fileicon{5.4}{0.0}{amber}
+  \draw[tarr] (prog.east) -- ++(1,0) |- (scr.west);
+  \draw[arr]  (prog.east) -- ++(1,0) |- (arch.west);
+  \node[mono,anchor=south] at (-0.6,3.05) {cout \textcolor{amber}{<<} x;};
+  \node[mono,anchor=south] at (-0.6,0.05) {archivo \textcolor{amber}{<<} x;};
+  \node<2->[draw=amber,thick,rounded corners=3pt,fill=hl!50,inner sep=6pt,font=\normalsize]
+     at (0.3,-1.5) {mismo operador \texttt{<<}};
+\end{tikzpicture}}
+\only<3->{
+\begin{tikzpicture}
+  \foreach \x/\t/\c/\code [count=\i from 3] in {-4.5/abrir/teal/{ofstream f("clima.txt");}, 0/usar/teal/{f << x;}, 4.5/cerrar/teal/{f.close();}} {
+    \node<\i->[box,minimum width=3.6cm,minimum height=1.0cm,font=\Large\bfseries,text=teal] (b\i) at (\x,2.6) {\t};
+    \node<\i->[mono,align=center,font=\ttfamily\footnotesize,text width=4cm] at (\x,1.2) {\code};
+  }
+  \draw<4->[tarr] (b3.east) -- (b4.west);
+  \draw<5->[tarr] (b4.east) -- (b5.west);
+\end{tikzpicture}}
+\end{frame}
+
+\begin{frame}[fragile]{Escribir y verificar la apertura}
+\begin{lrbox}{\cA}\begin{minipage}{7.4cm}
+\begin{lstlisting}
+ofstream archivo("saludo.txt");
+
+@if (!archivo)@ {
+    cout << "No se pudo abrir";
+    return 1;
+}
+
+archivo << "Hola, Puno" << endl;
+archivo << "Año 2026" << endl;
+archivo.close();
+\end{lstlisting}
+\end{minipage}\end{lrbox}
+\centering
+\begin{tikzpicture}
+  \node[anchor=west] at (-7,1.6) {\usebox{\cA}};
+  \node<2->[docnode,minimum width=3.2cm] (doc) at (4.3,2.0) {Hola, Puno\\Año 2026};
+  \docborder[<2->]{doc}
+  \node<2->[mono,text=mgray] at (4.3,0.55) {saludo.txt};
+  \node<3->[font=\LARGE,teal] at (6.4,2.0) {\checkmark};
+  \node<3->[lbl,teal] at (4.3,0.05) {close() lo deja guardado};
+\end{tikzpicture}
+\vspace{0.1cm}
+
+{\small\color{mgray} Primero verifico que se abrió; después escribo.}
+\end{frame}
+
+\begin{frame}{Cuidado: \texttt{ofstream} borra}
+\centering
+\begin{tikzpicture}
+  \node[lbl] at (-5.0,3.55) {antes};
+  \node[docnode,minimum width=3.4cm,font=\ttfamily\scriptsize] (a) at (-5.0,2.1)
+     {10-23 \ 1.7 C\\10-24 \ 3.4 C\\10-25 \ 4.2 C};
+  \docborder{a}
+
+  \node<2->[lbl] at (0,3.55) {con \texttt{ofstream}};
+  \node<2->[docnode,minimum width=3.4cm,font=\ttfamily\scriptsize] (b) at (0,2.1)
+     {\phantom{10-23}\\10-26 \ 3.0 C\\\phantom{10-23}};
+  \docborder[<2->]{b}
+  \node<2->[font=\huge,amber] at (2.35,2.1) {$\times$};
+  \node<2->[lbl,amber] at (0,0.55) {se perdió el historial};
+  \node<2->[mono,font=\ttfamily\footnotesize] at (0,0.0) {ofstream f("clima.txt");};
+
+  \node<3->[lbl] at (5.0,3.55) {con \texttt{ios::app}};
+  \node<3->[docnode,minimum width=3.4cm,font=\ttfamily\scriptsize] (c) at (5.0,2.1)
+     {10-23 \ 1.7 C\\10-24 \ 3.4 C\\10-25 \ 4.2 C\\10-26 \ 3.0 C};
+  \docborder[<3->]{c}
+  \node<3->[font=\huge,teal] at (7.35,2.1) {\checkmark};
+  \node<3->[lbl,teal] at (5.0,0.55) {se conserva todo};
+  \node<3->[mono,font=\ttfamily\footnotesize] at (5.0,0.0) {f("clima.txt", \textcolor{amber}{ios::app});};
+\end{tikzpicture}
+\end{frame}
+
+\begin{frame}[fragile]{Leer línea por línea}
+\begin{lrbox}{\cB}\begin{minipage}{7.2cm}
+\begin{lstlisting}
+string linea;
+while (@getline@(archivo, linea)) {
+    cout << linea << endl;
+}
+\end{lstlisting}
+\end{minipage}\end{lrbox}
+\centering
+\begin{tikzpicture}
+  \fill<1>[hl] (-5.0,3.02) rectangle (-1.9,3.58);
+  \fill<2>[hl] (-5.0,2.37) rectangle (-1.9,2.93);
+  \fill<3>[hl] (-5.0,1.72) rectangle (-1.9,2.28);
+  \node[mono,anchor=west] (l1) at (-4.9,3.3) {Hola, Puno};
+  \node[mono,anchor=west] (l2) at (-4.9,2.65) {Año 2026};
+  \node[mono,anchor=west] (l3) at (-4.9,2.0) {Línea agregada};
+  \node[fit=(l1)(l2)(l3),inner sep=0.35cm] (doc) {};
+  \docborder{doc}
+  \node[mono,text=mgray] at (-3.5,1.1) {saludo.txt};
+
+  \draw[arr] (-1.5,2.65) -- (1.3,2.65);
+  \node[lbl] at (3.0,3.9) {pantalla};
+  \node<1->[mono,teal,anchor=west] at (1.6,3.3) {Hola, Puno};
+  \node<2->[mono,teal,anchor=west] at (1.6,2.65) {Año 2026};
+  \node<3->[mono,teal,anchor=west] at (1.6,2.0) {Línea agregada};
+  \node<4>[draw=amber,thick,rounded corners=3pt,fill=hl!50,inner sep=5pt,font=\small]
+     at (3.2,0.95) {\textbf{EOF}: fin del archivo, el bucle termina};
+  \node[anchor=north west] at (-4.9,0.7) {\usebox{\cB}};
+\end{tikzpicture}
+\end{frame}
+
+\begin{frame}[fragile]{Leer números con \texttt{>>} y el cursor}
+\begin{lrbox}{\cC}\begin{minipage}{8.3cm}
+\begin{lstlisting}
+double t, suma = 0;  int n = 0;
+while (archivo @>>@ t) {
+    suma += t;  n++;
+}
+cout << suma / n;
+
+archivo.@clear@();
+archivo.@seekg@(0);
+\end{lstlisting}
+\end{minipage}\end{lrbox}
+\centering
+\begin{tikzpicture}
+  \node[docnode,minimum width=2.2cm,align=right] (doc) at (-5.6,2.6) {1.5\\0.8\\-1.2\\4.0};
+  \docborder{doc}
+  \node[mono,font=\ttfamily\scriptsize,text=mgray] at (-5.6,0.85) {temperaturas.txt};
+
+  \node<1,3>[amber,font=\large] at (-7.0,3.55) {$\blacktriangleright$};
+  \node<2>[amber,font=\large] at (-7.0,1.75) {$\blacktriangleright$};
+  \node<1>[lbl,amber] at (-5.6,0.3) {cursor al inicio};
+  \node<2>[lbl,amber] at (-5.6,0.3) {cursor al final (EOF)};
+  \node<3>[lbl,amber] at (-5.6,0.3) {\texttt{seekg(0)}: de vuelta al inicio};
+
+  \node[anchor=west] at (-3.9,2.6) {\usebox{\cC}};
+  \node<2->[draw=teal,thick,rounded corners=3pt,inner sep=5pt,font=\small]
+     at (0.7,0.45) {suma = 5.1 \quad promedio = 1.275};
+\end{tikzpicture}
+\end{frame}
+
+\begin{frame}[fragile]{El registro meteorológico}
+\begin{lrbox}{\cD}\begin{minipage}{6.2cm}
+\begin{lstlisting}
+struct Registro {
+    char   fecha[11];
+    char   ciudad[21];
+    double temperatura;
+    int    humedad;
+    double precipitacion;
+};
+\end{lstlisting}
+\end{minipage}\end{lrbox}
+\centering
+\begin{tikzpicture}
+  \node[anchor=north west] at (-7,3.9) {\usebox{\cD}};
+
+  \node<2->[anchor=north west,font=\small] at (0.1,3.9) {
+    \renewcommand{\arraystretch}{1.35}
+    \begin{tabular}{@{}l l l@{}}
+      \color{teal}\textbf{campo} & \color{teal}\textbf{ejemplo} & \color{teal}\textbf{unidad}\\
+      fecha & \texttt{2026-10-18} & AAAA-MM-DD\\
+      ciudad & \texttt{Puno} & texto\\
+      temperatura & \texttt{4.0} & °C (mínima)\\
+      humedad & \texttt{78} & \%\\
+      precipitación & \texttt{9.2} & mm
+    \end{tabular}};
+
+  \node<3->[draw=amber,thick,rounded corners=3pt,fill=hl!50,inner sep=6pt,font=\small] at (0,0.0)
+    {una línea de \texttt{clima.txt} = un \texttt{Registro}: \quad \texttt{2026-10-18 Puno 4.0 78 9.2}};
+\end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Buscar y filtrar}
+\centering
+\begin{tikzpicture}
+  \node<1->[lbl] at (-4.4,3.95) {buscar la fecha 2026-10-18};
+  \fill<1->[hl,opacity=0.75] (-6.9,1.4) rectangle (-2.2,2.0);
+  \node<1->[mono,anchor=west] at (-6.7,3.1) {2026-10-16};  \node<1->[amber] at (-3.0,3.1) {$\times$};
+  \node<1->[mono,anchor=west] at (-6.7,2.4) {2026-10-17};  \node<1->[amber] at (-3.0,2.4) {$\times$};
+  \node<1->[mono,anchor=west] at (-6.7,1.7) {\textbf{2026-10-18}};
+  \node<1->[teal,font=\Large] at (-3.0,1.7) {\checkmark};
+  \node<1->[mono,anchor=west,text=mgray!60] at (-6.7,1.0) {2026-10-19 ...};
+  \node<1->[font=\footnotesize,text=mgray] at (-4.5,0.3) {no hace falta leer el resto};
+
+  \node<2->[lbl] at (3.4,3.95) {entrada $\rightarrow$ filtro $\rightarrow$ salida};
+  \fileicon{0.6}{2.0}{teal}
+  \node<2->[mono,font=\ttfamily\scriptsize,text=mgray] at (0.6,1.05) {clima.txt};
+  \node<2->[box,font=\ttfamily\scriptsize] (f1) at (3.3,3.0) {precipitacion > 0};
+  \node<2->[box,font=\ttfamily\scriptsize,draw=amber] (f2) at (3.3,1.0) {temperatura <= 0};
+  \draw<2->[tarr] (1.2,2.2) -- ++(0.35,0) |- (f1.west);
+  \draw<2->[arr]  (1.2,2.0) -- ++(0.35,0) |- (f2.west);
+  \draw<2->[tarr] (f1.east) -- ++(0.8,0);
+  \draw<2->[arr]  (f2.east) -- ++(0.8,0);
+  \fileicon{6.0}{3.0}{teal}
+  \fileicon{6.0}{1.0}{amber}
+  \node<2->[mono,font=\ttfamily\scriptsize,text=mgray] at (6.0,2.15) {lluvia.txt};
+  \node<2->[mono,font=\ttfamily\scriptsize,text=mgray] at (6.0,0.15) {heladas.txt};
+\end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Exportar a CSV}
+\centering
+\begin{tikzpicture}
+  \node[lbl,anchor=west] at (-6.8,3.9) {archivo de texto};
+  \node[mono,anchor=west] at (-6.8,3.35) {2026-10-18 Puno 4.0 78 9.2};
+  \node<2->[lbl,anchor=west] at (-6.8,2.6) {CSV: separado por comas};
+  \node<2->[mono,anchor=west] at (-6.8,2.05)
+     {2026-10-18\textcolor{amber}{\bfseries,}Puno\textcolor{amber}{\bfseries,}4.0\textcolor{amber}{\bfseries,}78\textcolor{amber}{\bfseries,}9.2};
+  \node<3->[lbl,teal,anchor=west] at (-6.8,1.25) {se abre en Excel};
+
+  \foreach \h [count=\j from 0] in {fecha,ciudad,temperatura,humedad,precipitación}
+    \node<3->[draw=mgray!60,fill=teal!12,minimum width=2.5cm,minimum height=0.55cm,font=\footnotesize\bfseries,text=teal]
+         at (-5.0+\j*2.5,0.55) {\h};
+  \foreach \a/\b/\c/\d/\e [count=\r from 1] in {2026-10-17/Puno/3.6/74/6.4, 2026-10-18/Puno/4.0/78/9.2, 2026-10-19/Puno/3.3/70/4.7} {
+    \foreach \v [count=\j from 0] in {\a,\b,\c,\d,\e}
+      \node<3->[draw=mgray!60,minimum width=2.5cm,minimum height=0.55cm,font=\ttfamily\footnotesize]
+           at (-5.0+\j*2.5,0.55-\r*0.55) {\v};
+  }
+\end{tikzpicture}
+\end{frame}
+
+\begin{frame}[fragile]{Binario: registros de tamaño fijo}
+\begin{lrbox}{\cE}\begin{minipage}{7.6cm}
+\begin{lstlisting}
+archivo.@seekg@((n - 1) * sizeof(Registro));
+archivo.@read@(reinterpret_cast<char*>(&r),
+              sizeof(Registro));
+\end{lstlisting}
+\end{minipage}\end{lrbox}
+\centering
+\begin{tikzpicture}
+  \foreach \i/\off [count=\k from 0] in {1/0,2/56,3/112,4/168} {
+    \node[draw=teal,thick,minimum width=2.4cm,minimum height=0.9cm,fill=white,font=\footnotesize]
+       (r\i) at (-5.4+\k*2.4,3.4) {Registro \i};
+    \node[font=\scriptsize,text=mgray,mono] at (-5.4+\k*2.4-1.2,2.75) {\off};
+  }
+  \node[draw=teal,thick,minimum width=1.2cm,minimum height=0.9cm,font=\footnotesize,text=mgray] at (4.2,3.4) {$\cdots$};
+  \draw[decorate,decoration={brace,amplitude=4pt,mirror},mgray] (-6.6,2.45) -- (-4.2,2.45)
+        node[midway,below=4pt,font=\scriptsize,text=mgray] {56 bytes cada uno};
+
+  \node<2->[draw=amber,thick,minimum width=2.4cm,minimum height=0.9cm,fill=hl!60,font=\footnotesize] at (r3) {\textbf{Registro 3}};
+  \draw<2->[arr] (-1.0,1.6) -- (-0.6,2.75) ;
+  \node<2->[mono,font=\ttfamily\footnotesize,text=amber!80!black,anchor=east] at (-1.2,1.55) {seekg(2 * 56) = byte 112};
+
+  \node<3->[anchor=north west] at (-6.9,1.2) {\usebox{\cE}};
+  \node<4->[font=\footnotesize,text=mgray,anchor=north west,text width=6.5cm] at (-6.9,-0.45)
+     {Se usa \texttt{char[]} y no \texttt{string}: así el tamaño del registro es fijo.};
+
+  \node<4->[lbl] at (3.8,1.75) {texto: uno por uno};
+  \foreach \i in {0,1,2,3} \node<4->[draw=mgray,circle,minimum size=0.35cm] (t\i) at (2.2+\i*0.8,1.2) {};
+  \foreach \i/\j in {0/1,1/2,2/3} \draw<4->[tarr] (t\i) -- (t\j);
+  \foreach \i in {0,1,2,3} \node<4->[draw=mgray,circle,minimum size=0.35cm] (s\i) at (2.2+\i*0.8,-0.5) {};
+  \fill<4->[amber] (3.8,-0.5) circle (0.17cm);
+  \draw<4->[arr] (s0.north) to[bend left=60] (s2.north);
+  \node<4->[lbl] at (3.8,-1.15) {binario: un salto};
+\end{tikzpicture}
+\end{frame}
+
+\begin{frame}{El programa: un menú, una función por opción}
+\centering
+\begin{tikzpicture}
+  \foreach \n/\t/\u [count=\k from 0] in {
+     1/Agregar registro/{ofstream + ios::app},
+     2/Mostrar historial/{ifstream + getline},
+     3/Estadísticas/{>> y seekg(0)},
+     4/Buscar por fecha/{lectura secuencial},
+     5/Filtrar días/{lluvia o helada},
+     6/Exportar a CSV/{se abre en Excel},
+     7/Crear binario/{write, tamaño fijo},
+     8/Leer registro n/{seekg directo},
+     9/Respaldar/{get / put}} {
+    \pgfmathtruncatemacro{\col}{mod(\k,3)}
+    \pgfmathtruncatemacro{\row}{int(\k/3)}
+    \node[draw=teal!60,thick,rounded corners=3pt,minimum width=4.5cm,minimum height=1.2cm,fill=white]
+        (m\n) at (-4.7+\col*4.7,3.6-\row*1.5) {};
+    \node[circle,fill=teal,text=white,minimum size=0.55cm,font=\footnotesize\bfseries,inner sep=0pt]
+        at ($(m\n.west)+(0.45,0)$) {\n};
+    \node[anchor=west,align=left,text width=3.5cm,inner sep=0pt] at ($(m\n.west)+(0.95,0)$)
+        {{\bfseries\color{teal}\t}\\[1pt]{\footnotesize\color{mgray}\u}};
+  }
+\end{tikzpicture}
+\vspace{0.2cm}
+
+{\small\color{mgray} Todo en \texttt{clima.cpp}. Cada opción usa una herramienta de este tema.}
+\end{frame}
+
+\begin{frame}{Demostración en vivo}
+\vspace{0.2cm}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+{\color{teal}\bfseries Compilar y ejecutar}\par\vspace{0.4em}
+\begin{tikzpicture}
+  \node[anchor=west,fill=codebg,inner sep=6pt,font=\ttfamily\footnotesize,align=left,text width=6.6cm]
+   {g++ -std=c++17 -Wall -Wextra\\\hspace*{2.2em}-o clima.exe clima.cpp\\[2pt]clima.exe};
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.44\textwidth}
+{\color{teal}\bfseries Lo que veremos}\par\vspace{0.3em}
+\begin{enumerate}\setlength{\itemsep}{0.15em}\small
+  \item Historial y estadísticas
+  \item Agregar un registro
+  \item Buscar por fecha
+  \item Filtrar heladas y lluvia
+  \item Binario: registro 3 con \texttt{seekg}
+\end{enumerate}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Errores frecuentes}
+\vspace{0.1cm}
+\large\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{@{}l l@{\hspace{0.8em}}l@{}}
+\uncover<1->{\no & no verificar la apertura & \cod{if (!archivo)}}\\
+\uncover<2->{\no & archivo en otra carpeta & \cod{clima.txt} junto al \cod{.exe}}\\
+\uncover<3->{\no & \texttt{ofstream} sobre datos & \cod{ios::app}}\\
+\uncover<4->{\no & olvidar \texttt{close()} & cerrar siempre}\\
+\uncover<5->{\no & leer en otro orden & leer como se escribió}\\
+\uncover<6->{\no & \texttt{string} en binario & \cod{char fecha[11]}}
+\end{tabular}
+\end{frame}
+
+\begin{frame}{Conclusiones}
+\centering
+\begin{tikzpicture}
+  \foreach \t/\d/\s [count=\k from 0] in {
+      ofstream/escribir/1, ifstream/leer/1, getline/{una línea}/1,
+      {>>}/{un dato}/2, {ios::app}/agregar/2, seekg/{mover el cursor}/2} {
+    \pgfmathtruncatemacro{\col}{mod(\k,3)}
+    \pgfmathtruncatemacro{\row}{int(\k/3)}
+    \node<\s->[draw=teal!60,thick,rounded corners=3pt,minimum width=4.2cm,minimum height=1.05cm,
+          fill=white,align=center]
+        at (-4.6+\col*4.6,3.4-\row*1.35)
+        {{\ttfamily\bfseries\color{teal}\t}\\[1pt]{\small\color{mgray}\d}};
+  }
+  \node<3->[align=center,font=\normalsize] at (0,0.45)
+      {Los datos del clima de Puno ya \textbf{sobreviven} al apagado.};
+  \node<3->[align=center,font=\footnotesize,text=mgray] at (0,-0.25)
+      {Código y presentación en GitHub (enlace en la descripción)};
+\end{tikzpicture}
+\end{frame}
+
+\end{document}
